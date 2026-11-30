@@ -297,6 +297,22 @@
   .map-link{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;min-height:36px}
 
   /* ---------- Animals (販売生体) ---------- */
+  .animal-search{margin-top:22px;background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--radius);padding:16px}
+  .animal-search-label{display:block;font-size:10.5px;letter-spacing:.3em;color:var(--gold);margin:0 0 10px}
+  .animal-search-box{display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 16px}
+  .animal-search-box:focus-within{border-color:var(--gold);box-shadow:0 0 0 1px rgba(201,168,106,.35)}
+  .animal-search-box svg{width:18px;height:18px;flex:none;stroke:var(--gold)}
+  .animal-search-box input{flex:1;min-width:0;background:none;border:none;outline:none;color:var(--text);font:inherit;font-size:16px;line-height:1.5;padding:8px 0}
+  .animal-search-box input::placeholder{color:var(--faint);font-size:14px}
+  .animal-search-box input::-webkit-search-cancel-button{display:none}
+  .animal-search-clear{flex:none;min-height:40px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:12.5px;font-weight:500;letter-spacing:.04em}
+  .animal-search-clear[hidden]{display:none}
+  @media(hover:hover){ .animal-search-clear:hover{border-color:var(--gold-dim);color:var(--gold)} }
+  .animal-search-hint{margin:10px 2px 0;font-size:12.5px;color:var(--muted);line-height:1.7}
+  .animal-search-status{margin:8px 2px 0;font-size:13px;color:var(--gold);letter-spacing:.04em}
+  .animal-search-status:empty{margin:0}
+  .animal-search-empty{margin-top:22px;border:1px dashed var(--line);border-radius:var(--radius);padding:26px 18px;text-align:center;color:var(--muted);font-size:14px;letter-spacing:.04em;background:var(--bg2)}
+  .animal-search-empty[hidden]{display:none}
   .animal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
   @media(max-width:720px){ .animal-grid{grid-template-columns:repeat(2,1fr);gap:12px} }
   .animal-card{
@@ -660,6 +676,18 @@
     <section class="block" style="margin-top:38px">
       <div class="sec-head"><h2>販売生体</h2><span class="en">ANIMALS</span></div>
       <p class="lead">現在販売中の生体です。写真をタップすると、大きな写真と詳細が表示されます。価格や状態の詳細は、SNSのDMまたはお電話にてお気軽にお問い合わせください。</p>
+
+      <div class="animal-search" role="search">
+        <label class="animal-search-label" for="animalSearchInput">SEARCH — 名前で探す</label>
+        <div class="animal-search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input id="animalSearchInput" type="search" inputmode="search" autocomplete="off" placeholder="例：ハーレークイン / Harlequin / ソイル / Cubaris" aria-describedby="animalSearchHint animalSearchStatus" />
+          <button class="animal-search-clear" id="animalSearchClear" type="button" hidden>クリア</button>
+        </div>
+        <p class="animal-search-hint" id="animalSearchHint">部分一致で全カテゴリを検索します。クレステッドゲッコーは英語でもカタカナでも（例：Harlequin／ハーレークイン、Lilly White／リリーホワイト）、ダンゴムシは学名でも和名でも探せます。</p>
+        <p class="animal-search-status" id="animalSearchStatus" aria-live="polite"></p>
+      </div>
+      <p class="animal-search-empty" id="animalSearchEmpty" hidden>「<span id="animalSearchEmptyWord"></span>」に一致する生体は見つかりませんでした。言葉を変えてお試しください。</p>
 
       <nav class="cat-index" aria-label="カテゴリ目次">
         <p class="cat-index-label">CATEGORY — カテゴリから探す</p>
@@ -2241,6 +2269,119 @@
     if(head && head.nextSibling){ cat.insertBefore(wrap, head.nextSibling); }
     else { cat.insertBefore(wrap, grid); }
   });
+
+  /* Animal name search (販売生体) — 部分一致・全カテゴリ対象 */
+  (function(){
+    var input = document.getElementById('animalSearchInput');
+    if(!input) return;
+    var clearBtn = document.getElementById('animalSearchClear');
+    var status = document.getElementById('animalSearchStatus');
+    var emptyBox = document.getElementById('animalSearchEmpty');
+    var emptyWord = document.getElementById('animalSearchEmptyWord');
+    var indexLinks = Array.prototype.slice.call(document.querySelectorAll('[data-cat-jump]'));
+    var categories = Array.prototype.slice.call(document.querySelectorAll('.animal-category'));
+    var allCards = Array.prototype.slice.call(document.querySelectorAll('.animal-card'));
+
+    /* クレステッドゲッコー全モルフのカタカナ読み（掲載中の全モルフを網羅） */
+    var KATA_FULL = {
+      'harlequin': ['ハーレークイン', 'ハーレクイン'],
+      'harlequin(tur)': ['ハーレークイン', 'ハーレクイン', 'ハーレークインター'],
+      'lilly white': ['リリーホワイト', 'リリー ホワイト'],
+      'red lilly white': ['レッドリリーホワイト', 'レッド リリーホワイト', 'レッドリリー ホワイト'],
+      'dalmatian': ['ダルメシアン'],
+      'red dalmatian': ['レッドダルメシアン', 'レッド ダルメシアン'],
+      'pinstripe': ['ピンストライプ'],
+      'red phantom': ['レッドファントム', 'レッド ファントム'],
+      'red phantom lilly white': ['レッドファントムリリーホワイト', 'レッド ファントム リリーホワイト'],
+      'red harlequin': ['レッドハーレークイン', 'レッドハーレクイン', 'レッド ハーレークイン']
+    };
+    /* 単語ごとのカタカナ読み（部分検索用：ファントムだけ、リリーだけ等でもヒットさせる） */
+    var KATA_WORD = {
+      'red': ['レッド'],
+      'harlequin': ['ハーレークイン', 'ハーレクイン'],
+      'lilly': ['リリー', 'リリ'],
+      'white': ['ホワイト'],
+      'dalmatian': ['ダルメシアン'],
+      'pinstripe': ['ピンストライプ'],
+      'phantom': ['ファントム'],
+      'olive': ['オリーブ'],
+      'type': ['タイプ'],
+      'extreme': ['エクストリーム']
+    };
+
+    function normalize(s){
+      return (s || '').toLowerCase()
+        .replace(/[ぁ-ん]/g, function(ch){ return String.fromCharCode(ch.charCodeAt(0) + 0x60); })
+        .replace(/[\s　・\-_.,\/\\()（）\[\]【】'"“”‘’]/g, '');
+    }
+    function stripLong(s){ return s.replace(/ー/g, ''); }
+
+    function buildBlob(card){
+      var species = card.getAttribute('data-species') || '';
+      var morph = card.getAttribute('data-morph') || '';
+      var parts = [species, morph, card.textContent || ''];
+      var key = morph.trim().toLowerCase();
+      if(KATA_FULL[key]){
+        KATA_FULL[key].forEach(function(k){ parts.push(k); });
+      }
+      var words = key.match(/[a-z]+/g) || [];
+      var combos = [''];
+      words.forEach(function(w){
+        if(KATA_WORD[w]){
+          KATA_WORD[w].forEach(function(k){ parts.push(k); });
+          var next = [];
+          combos.forEach(function(c){
+            KATA_WORD[w].forEach(function(k){ next.push(c + k); });
+          });
+          combos = next.slice(0, 16);
+        }
+      });
+      combos.forEach(function(c){ if(c) parts.push(c); });
+      var joined = parts.join(' ');
+      var norm = normalize(joined);
+      return { norm: norm, stripped: stripLong(norm) };
+    }
+    allCards.forEach(function(card){ card.__searchBlob = buildBlob(card); });
+
+    function applySearch(){
+      var raw = input.value || '';
+      var q = normalize(raw.trim());
+      var qStripped = stripLong(q);
+      var searching = q.length > 0;
+      clearBtn.hidden = !searching;
+      var total = 0;
+      categories.forEach(function(cat){
+        var cards = Array.prototype.slice.call(cat.querySelectorAll('.animal-card'));
+        var visible = 0;
+        cards.forEach(function(card){
+          var hit = !searching || card.__searchBlob.norm.indexOf(q) !== -1 || card.__searchBlob.stripped.indexOf(qStripped) !== -1;
+          card.style.display = hit ? '' : 'none';
+          if(hit) visible++;
+        });
+        total += visible;
+        /* ヒットしないカテゴリは見出しごと隠す（掲載なしカテゴリも検索中は隠す） */
+        var showCat = !searching || visible > 0;
+        cat.style.display = showCat ? '' : 'none';
+        indexLinks.forEach(function(link){
+          if(link.getAttribute('data-cat-jump') === cat.id){ link.style.display = showCat ? '' : 'none'; }
+        });
+      });
+      if(searching){
+        status.textContent = '「' + raw.trim() + '」で ' + total + ' 件ヒットしました';
+        emptyWord.textContent = raw.trim();
+        emptyBox.hidden = total !== 0;
+      } else {
+        status.textContent = '';
+        emptyBox.hidden = true;
+      }
+    }
+    input.addEventListener('input', applySearch);
+    clearBtn.addEventListener('click', function(){
+      input.value = '';
+      applySearch();
+      input.focus();
+    });
+  })();
 
   /* Animal detail modal (販売生体) */
   var amDlg = document.getElementById('animalModal');
