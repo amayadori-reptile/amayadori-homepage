@@ -382,6 +382,7 @@
   .am-visit-out textarea{width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font-size:13px;line-height:1.7;font-family:inherit}
   .am-visit-copy{padding:9px;font-size:12.5px;border-radius:999px;border:1px solid var(--gold-dim);color:var(--gold);background:none;cursor:pointer;font-family:inherit}
   .am-vf-note{font-size:12px;color:var(--muted);line-height:1.7;margin:0}
+  .am-visit-dms{display:flex;gap:8px}
   .animal-line{margin:6px 0 0;color:var(--muted);font-size:12.5px;letter-spacing:.04em;line-height:1.65}
   .animal-line[hidden]{display:none}
   /* ---------- Animal modal ---------- */
@@ -2257,22 +2258,16 @@
             <label class="am-vf-label">お名前（名字だけでも大丈夫です）
               <input type="text" class="am-visit-name" autocomplete="name" placeholder="例：札幌" />
             </label>
-            <label class="am-vf-label">連絡方法
-              <select class="am-visit-method">
-                <option value="Instagram">InstagramのDM</option>
-                <option value="X">XのDM</option>
-                <option value="電話">電話</option>
-              </select>
-            </label>
-            <label class="am-vf-label"><span class="am-visit-id-label">InstagramのID</span>
-              <input type="text" class="am-visit-id" placeholder="@から入力" />
-            </label>
             <p class="am-vf-err" hidden></p>
             <button type="button" class="am-visit-make">申し込み文面を作る</button>
             <div class="am-visit-out" hidden>
               <textarea class="am-visit-text" readonly rows="8"></textarea>
               <button type="button" class="am-visit-copy">文面をコピーする</button>
-              <p class="am-vf-note">コピーした文面を、上のボタンから開けるSNSのDMに貼って送ってください。文面を作っただけでは予約になりません。お店からの返信で日時が決まったら予約完了です。</p>
+              <div class="am-visit-dms">
+                <a class="am-contact-btn am-visit-dm-x" href="https://x.com/amayadori_rep" target="_blank" rel="noopener">XのDMを開く</a>
+                <a class="am-contact-btn am-visit-dm-ig" href="https://ig.me/m/amayadori_rep" target="_blank" rel="noopener">InstagramのDMを開く</a>
+              </div>
+              <p class="am-vf-note">文面をコピーして、XかInstagramのDMに貼って送ってください。文面を作っただけでは予約になりません。お店からの返信で日時が決まったら予約完了です。</p>
             </div>
           </div>
         </div>
@@ -2785,6 +2780,9 @@
       card.setAttribute('data-v-species', species);
       card.setAttribute('data-v-morph', morph);
       card.setAttribute('data-v-label', btn.getAttribute('data-label-num') || '');
+      var vCatEl = btn.closest ? btn.closest('.animal-category') : null;
+      var vCatId = vCatEl ? vCatEl.id : '';
+      card.setAttribute('data-v-donten', (vCatId === 'cat-isopods' || vCatId === 'cat-other-inverts') ? '1' : '');
       var vf = card.querySelector('.am-visit-form'); if(vf) vf.hidden = true;
       var vo = card.querySelector('.am-visit-out'); if(vo) vo.hidden = true;
       var ve = card.querySelector('.am-vf-err'); if(ve) ve.hidden = true;
@@ -3094,12 +3092,9 @@
         var dateSel2 = card.querySelector('.am-visit-date');
         var timeSel = card.querySelector('.am-visit-time');
         var name = (card.querySelector('.am-visit-name').value || '').trim();
-        var method = card.querySelector('.am-visit-method').value;
-        var idv = (card.querySelector('.am-visit-id').value || '').trim();
         function showErr(msg){ if(err){ err.textContent = msg; err.hidden = false; } }
         if(!timeSel.value){ showErr('希望時間を選んでください。'); return; }
         if(!name){ showErr('お名前を入れてください（名字だけでも大丈夫です）。'); return; }
-        if(!idv){ showErr(method === '電話' ? '電話番号を入れてください。' : method + 'のIDを入れてください。'); return; }
         if(err) err.hidden = true;
         var dOpt = dateSel2.options[dateSel2.selectedIndex];
         var species = card.getAttribute('data-v-species') || '';
@@ -3110,11 +3105,15 @@
         lines.push('【見たい生体】' + (species ? species + ' ' : '') + morph + (label ? '（ラベル：' + label + '）' : ''));
         lines.push('【希望日時】' + (dOpt ? dOpt.getAttribute('data-label') : '') + ' ' + timeSel.value);
         lines.push('【お名前】' + name);
-        lines.push('【連絡方法】' + method + '：' + idv);
         lines.push('よろしくお願いいたします。');
         var out = card.querySelector('.am-visit-out');
         var ta = card.querySelector('.am-visit-text');
         if(ta) ta.value = lines.join('\n');
+        var vDonten = card.getAttribute('data-v-donten') === '1';
+        var dmX = card.querySelector('.am-visit-dm-x');
+        var dmIg = card.querySelector('.am-visit-dm-ig');
+        if(dmX) dmX.href = vDonten ? 'https://x.com/donten_ydr' : 'https://x.com/amayadori_rep';
+        if(dmIg) dmIg.href = vDonten ? 'https://ig.me/m/donten_ydr' : 'https://ig.me/m/amayadori_rep';
         if(out){
           out.hidden = false;
           requestAnimationFrame(function(){
@@ -3141,12 +3140,6 @@
       if(!card) return;
       if(t.classList.contains('am-visit-date')){
         fillTimes(card.querySelector('.am-visit-time'), t);
-      }
-      if(t.classList.contains('am-visit-method')){
-        var lbl = card.querySelector('.am-visit-id-label');
-        var inp = card.querySelector('.am-visit-id');
-        if(t.value === '電話'){ if(lbl) lbl.textContent = '電話番号'; if(inp) inp.placeholder = '例：090-0000-0000'; }
-        else { if(lbl) lbl.textContent = t.value + 'のID'; if(inp) inp.placeholder = '@から入力'; }
       }
     });
   })();
