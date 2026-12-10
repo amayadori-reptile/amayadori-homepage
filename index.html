@@ -3076,9 +3076,15 @@
         var dateSel = card.querySelector('.am-visit-date');
         if(form){
           form.hidden = !form.hidden;
-          if(!form.hidden && dateSel && !dateSel.options.length){
-            fillDates(dateSel);
-            fillTimes(card.querySelector('.am-visit-time'), dateSel);
+          if(!form.hidden){
+            if(dateSel && !dateSel.options.length){
+              fillDates(dateSel);
+              fillTimes(card.querySelector('.am-visit-time'), dateSel);
+            }
+            /* フォームが画面内に入るよう自動でスライド */
+            requestAnimationFrame(function(){
+              t.scrollIntoView({behavior:'smooth', block:'start'});
+            });
           }
         }
         return;
@@ -3109,7 +3115,12 @@
         var out = card.querySelector('.am-visit-out');
         var ta = card.querySelector('.am-visit-text');
         if(ta) ta.value = lines.join('\n');
-        if(out) out.hidden = false;
+        if(out){
+          out.hidden = false;
+          requestAnimationFrame(function(){
+            out.scrollIntoView({behavior:'smooth', block:'nearest'});
+          });
+        }
         return;
       }
       if(t.classList.contains('am-visit-copy')){
