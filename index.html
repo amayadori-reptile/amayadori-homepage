@@ -234,6 +234,14 @@
   .cal-legend .lt{font-family:"Noto Serif JP",serif;font-weight:700;color:var(--gold);letter-spacing:.04em;white-space:nowrap}
   .cal-legend .ld{color:var(--muted)}
   .cal-note{margin:12px 0 0;font-size:12px;color:var(--muted);line-height:1.7}
+  .cal-visit-btn{
+    display:flex;align-items:center;justify-content:center;width:100%;
+    margin-top:16px;min-height:50px;padding:12px 20px;border:none;border-radius:999px;
+    background:var(--gold-grad-btn);color:#171310;
+    font-size:15px;font-weight:700;letter-spacing:.05em;cursor:pointer;
+    box-shadow:inset 0 1px 0 rgba(255,248,220,.55),0 4px 14px rgba(0,0,0,.35);
+  }
+  .cal-visit-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
   /* ---------- Photo carousel ---------- */
   .carousel{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line-soft);background:var(--bg2);max-width:600px;margin:0 auto}
@@ -697,6 +705,7 @@
             <li><span class="lt">12/5（土）・6（日）</span><span class="ld">EXOASIS INSTORE EVENT に出店します（会場：EXOASIS・函館）</span></li>
           </ul>
           <p class="cal-note">あまやどりは完全予約制です。ご来訪予約はSNSのDMまたはお電話にてお願いいたします。</p>
+          <button type="button" class="cal-visit-btn" id="calVisitBtn">来店を申し込む</button>
         </div>
       </div>
     </section>
@@ -2346,9 +2355,9 @@
 <dialog id="visitModal" aria-label="来店のお申し込み">
   <div class="vm-wrap">
     <button class="lb-close" id="vmClose" type="button" aria-label="閉じる">×</button>
-    <h3 class="vm-title">実際に見てみる</h3>
+    <h3 class="vm-title" id="vmTitle">実際に見てみる</h3>
     <p class="vm-lead">ご希望を入れると申し込み文面ができます。コピーして、SNSのDMに貼って送ってください。当日のご希望は、約30分後以降の時間から選べます。</p>
-    <div class="vm-animal">
+    <div class="vm-animal" id="vmAnimalBox">
       <p class="vm-animal-cat" id="vmAnimalCat"></p>
       <p class="vm-animal-name" id="vmAnimalName"></p>
       <p class="vm-animal-meta" id="vmAnimalMeta"></p>
@@ -3066,6 +3075,8 @@
   /* 来店申し込み（実際に見てみる）
      入力内容は端末の中だけで文面を作る。サーバーへの送信・保存は一切しない */
   var vmDlg = document.getElementById('visitModal');
+  var vmTitle = document.getElementById('vmTitle');
+  var vmAnimalBox = document.getElementById('vmAnimalBox');
   var vmAnimalCat = document.getElementById('vmAnimalCat');
   var vmAnimalName = document.getElementById('vmAnimalName');
   var vmAnimalMeta = document.getElementById('vmAnimalMeta');
@@ -3080,7 +3091,7 @@
   var vmDmText = document.getElementById('vmDmText');
   var vmDmX = document.getElementById('vmDmX');
   var vmDmIg = document.getElementById('vmDmIg');
-  var vmState = { date: null, time: '' };
+  var vmState = { date: null, time: '', animal: null };
   var VM_WD = ['日', '月', '火', '水', '木', '金', '土'];
   var VM_ACCOUNTS = {
     normal: { name: 'あまやどり', handle: '@amayadori_rep', x: 'https://x.com/amayadori_rep?s=11&t=d1rA4yplHNK3KoM-rL0gGw', ig: 'https://www.instagram.com/amayadori_rep?fqnt=MXI2d2d1cnp2cDlzNQ==' },
@@ -3159,17 +3170,22 @@
       })(i);
     }
   }
-  function openVisit(){
-    var v = amCard._visit;
-    if(!v) return;
-    vmAnimalCat.textContent = v.category || '';
-    vmAnimalCat.hidden = !v.category;
-    vmAnimalName.textContent = v.morph + (v.line ? '（' + v.line + '）' : '');
-    var meta = [];
-    if(v.species && v.species !== v.morph) meta.push(v.species);
-    if(v.label) meta.push('ラベル番号：' + v.label);
-    vmAnimalMeta.textContent = meta.join('　');
-    vmAnimalMeta.hidden = !meta.length;
+  /* animal が null のときは生体を指定しない通常の来店申し込みとして開く（カレンダー下のボタン） */
+  function openVisit(animal){
+    var v = animal || null;
+    vmState.animal = v;
+    vmTitle.textContent = v ? '実際に見てみる' : '来店のお申し込み';
+    vmAnimalBox.hidden = !v;
+    if(v){
+      vmAnimalCat.textContent = v.category || '';
+      vmAnimalCat.hidden = !v.category;
+      vmAnimalName.textContent = v.morph + (v.line ? '（' + v.line + '）' : '');
+      var meta = [];
+      if(v.species && v.species !== v.morph) meta.push(v.species);
+      if(v.label) meta.push('ラベル番号：' + v.label);
+      vmAnimalMeta.textContent = meta.join('　');
+      vmAnimalMeta.hidden = !meta.length;
+    }
     vmState.date = null;
     vmState.time = '';
     vmBuildDates();
@@ -3184,8 +3200,9 @@
     if(amAnimating) return;
     var t = e.target;
     var b = t && t.closest ? t.closest('[data-visit-open]') : null;
-    if(b && !b.hidden) openVisit();
+    if(b && !b.hidden && amCard._visit) openVisit(amCard._visit);
   });
+  document.getElementById('calVisitBtn').addEventListener('click', function(){ openVisit(null); });
   document.getElementById('vmClose').addEventListener('click', function(){ vmDlg.close(); });
   vmDlg.addEventListener('click', function(e){ if(e.target === vmDlg){ vmDlg.close(); } });
   vmName.addEventListener('input', vmHideResult);
@@ -3211,15 +3228,17 @@
     var name = vmName.value.replace(/^\s+|\s+$/g, '');
     if(!name){ vmShowError('お名前を入力してください（名字だけでも大丈夫です）。', vmName, null); return; }
     vmError.hidden = true;
-    var v = amCard._visit || {};
-    var animalLine = (v.species ? v.species + ' ' : '') + (v.morph || '') + (v.line ? '（' + v.line + '）' : '');
-    if(v.category && v.category !== v.species) animalLine = v.category + '：' + animalLine;
+    var v = vmState.animal || {};
     var lines = [];
     lines.push('こんにちは。あまやどりのホームページを見て、来店の申し込みをしたいです。');
-    lines.push('');
-    lines.push('【見てみたい生体】');
-    lines.push(animalLine);
-    if(v.label) lines.push('ラベル番号：' + v.label);
+    if(vmState.animal){
+      var animalLine = (v.species ? v.species + ' ' : '') + (v.morph || '') + (v.line ? '（' + v.line + '）' : '');
+      if(v.category && v.category !== v.species) animalLine = v.category + '：' + animalLine;
+      lines.push('');
+      lines.push('【見てみたい生体】');
+      lines.push(animalLine);
+      if(v.label) lines.push('ラベル番号：' + v.label);
+    }
     lines.push('');
     lines.push('【希望日時】');
     lines.push(vmFmtDate(vmState.date) + ' ' + vmState.time + '〜');
