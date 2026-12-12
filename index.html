@@ -228,6 +228,7 @@
   .cal-cell.event{border-color:var(--gold);background:rgba(26,20,10,.8)}
   .cal-cell.event .cal-day{color:var(--gold)}
   .cal-ev{font-size:8.5px;font-weight:700;color:var(--gold);letter-spacing:.03em;line-height:1.4}
+  .cal-ev-zoo{font-size:7px;letter-spacing:0;white-space:nowrap}
   .cal-cell.today{box-shadow:inset 0 0 0 1.5px var(--gold)}
   .cal-legend{list-style:none;margin:16px 0 0;padding:13px 2px 0;border-top:1px solid rgba(242,239,232,.18);display:flex;flex-direction:column;gap:6px}
   .cal-legend li{display:flex;align-items:baseline;gap:10px;font-size:12.5px;color:var(--text);flex-wrap:wrap}
@@ -703,6 +704,7 @@
             <li><span class="lt">11:00 – 19:00</span><span class="ld">月・金・土・日</span></li>
             <li><span class="lt">15:00 – 19:00</span><span class="ld">火・水・木</span></li>
             <li><span class="lt">12/5（土）・6（日）</span><span class="ld">EXOASIS INSTORE EVENT に出店します（会場：EXOASIS・函館）</span></li>
+            <li><span class="lt">12/26（土）</span><span class="ld">SpecialZoo Vol.0.0 17:00–21:00（会場：Bar蛇と猫）／店舗は11:00–19:00営業</span></li>
           </ul>
           <p class="cal-note">あまやどりは完全予約制です。ご来訪予約はSNSのDMまたはお電話にてお願いいたします。</p>
           <button type="button" class="cal-visit-btn" id="calVisitBtn">来店を申し込む</button>
@@ -2496,10 +2498,11 @@
     for(var day = 1; day <= daysInMonth; day++){
       var dow = new Date(year, month, day).getDay();
       var isEvent = (day === 5 || day === 6); /* EXOASIS INSTORE EVENT */
+      var isSpecialZoo = (day === 26); /* SpecialZoo Vol.0.0（店舗も通常営業） */
       var longDay = (dow === 0 || dow === 1 || dow === 5 || dow === 6); /* 月・金・土・日 */
       var cls = '';
       if(dow === 0) cls += ' sun';
-      if(isEvent) cls += ' event';
+      if(isEvent || isSpecialZoo) cls += ' event';
       if(now.getFullYear() === year && now.getMonth() === month && now.getDate() === day) cls += ' today';
       var label = '12月' + day + '日（' + dowNames[dow] + '）';
       var html = '<span class="cal-day">' + day + '</span>';
@@ -2509,6 +2512,10 @@
       } else {
         html += '<span class="cal-hours">' + (longDay ? '11–19時' : '15–19時') + '</span>';
         label += longDay ? ' 営業 11:00–19:00' : ' 営業 15:00–19:00';
+        if(isSpecialZoo){
+          html += '<span class="cal-ev cal-ev-zoo">SpecialZoo</span>';
+          label += ' SpecialZoo Vol.0.0 17:00–21:00（会場：Bar蛇と猫）';
+        }
       }
       addCell(cls, html, label);
     }
