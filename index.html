@@ -442,15 +442,6 @@
   }
   .vm-input::placeholder{color:var(--faint)}
   .vm-input:focus{outline:2px solid var(--gold);outline-offset:1px}
-  .vm-methods{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
-  .vm-method{
-    min-height:40px;padding:7px 16px;border-radius:999px;
-    border:1px solid var(--line);background:var(--bg2);color:var(--text);
-    font-size:13px;font-weight:500;letter-spacing:.03em;cursor:pointer;
-  }
-  .vm-method[aria-pressed="true"]{border-color:var(--gold);color:var(--gold);background:#1d1a13}
-  .vm-method:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-  @media(hover:hover){ .vm-method:hover{border-color:var(--gold-dim)} }
   .vm-error{margin:16px 0 0;color:#e8a0a0;font-size:13px;line-height:1.6}
   .vm-error[hidden]{display:none}
   .vm-submit{
@@ -2377,16 +2368,6 @@
       <label class="vm-label" for="vmName">お名前（名字だけでもOKです）</label>
       <input class="vm-input" id="vmName" type="text" autocomplete="name" placeholder="例：田中太郎">
     </div>
-    <div class="vm-field">
-      <p class="vm-label" id="vmMethodLabel">連絡方法</p>
-      <div class="vm-methods" role="group" aria-labelledby="vmMethodLabel">
-        <button type="button" class="vm-method" data-method="instagram" aria-pressed="true">Instagram</button>
-        <button type="button" class="vm-method" data-method="x" aria-pressed="false">X</button>
-        <button type="button" class="vm-method" data-method="phone" aria-pressed="false">電話</button>
-      </div>
-      <label class="vm-label" for="vmContact" id="vmContactLabel">Instagramのアカウント名</label>
-      <input class="vm-input" id="vmContact" type="text" placeholder="例：@your_account">
-    </div>
     <p class="vm-error" id="vmError" role="alert" hidden></p>
     <button type="button" class="vm-submit" id="vmSubmit">この時間で来店を申し込む</button>
     <div class="vm-result" id="vmResult" hidden>
@@ -3087,8 +3068,6 @@
   var vmTimes = document.getElementById('vmTimes');
   var vmTimeHint = document.getElementById('vmTimeHint');
   var vmName = document.getElementById('vmName');
-  var vmContact = document.getElementById('vmContact');
-  var vmContactLabel = document.getElementById('vmContactLabel');
   var vmError = document.getElementById('vmError');
   var vmResult = document.getElementById('vmResult');
   var vmText = document.getElementById('vmText');
@@ -3096,16 +3075,11 @@
   var vmDmText = document.getElementById('vmDmText');
   var vmDmX = document.getElementById('vmDmX');
   var vmDmIg = document.getElementById('vmDmIg');
-  var vmState = { date: null, time: '', method: 'instagram' };
+  var vmState = { date: null, time: '' };
   var VM_WD = ['日', '月', '火', '水', '木', '金', '土'];
   var VM_ACCOUNTS = {
     normal: { name: 'あまやどり', handle: '@amayadori_rep', x: 'https://x.com/amayadori_rep?s=11&t=d1rA4yplHNK3KoM-rL0gGw', ig: 'https://www.instagram.com/amayadori_rep?fqnt=MXI2d2d1cnp2cDlzNQ==' },
     bugs: { name: '曇天（蟲部門）', handle: '@donten_ydr', x: 'https://x.com/donten_ydr?s=11&t=d1rA4yplHNK3KoM-rL0gGw', ig: 'https://www.instagram.com/donten_ydr' }
-  };
-  var VM_METHODS = {
-    instagram: { label: 'Instagramのアカウント名', ph: '例：@your_account', type: 'text', textLabel: 'Instagram', err: 'Instagramのアカウント名を入力してください。' },
-    x: { label: 'Xのアカウント名', ph: '例：@your_account', type: 'text', textLabel: 'X', err: 'Xのアカウント名を入力してください。' },
-    phone: { label: '電話番号', ph: '例：090-0000-0000', type: 'tel', textLabel: '電話番号', err: '電話番号を入力してください。' }
   };
   /* 営業時間：月・金・土・日 11:00–19:00 / 火・水・木 15:00–19:00。来店は1時間刻みで開始は18:00まで */
   function vmHours(dow){
@@ -3205,19 +3179,7 @@
   });
   document.getElementById('vmClose').addEventListener('click', function(){ vmDlg.close(); });
   vmDlg.addEventListener('click', function(e){ if(e.target === vmDlg){ vmDlg.close(); } });
-  document.querySelectorAll('.vm-method').forEach(function(b){
-    b.addEventListener('click', function(){
-      vmState.method = b.getAttribute('data-method') || 'instagram';
-      document.querySelectorAll('.vm-method').forEach(function(o){ o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
-      var m = VM_METHODS[vmState.method];
-      vmContactLabel.textContent = m.label;
-      vmContact.placeholder = m.ph;
-      vmContact.type = m.type;
-      vmHideResult();
-    });
-  });
   vmName.addEventListener('input', vmHideResult);
-  vmContact.addEventListener('input', vmHideResult);
   function vmShowError(msg, focusEl, scrollEl){
     vmError.textContent = msg;
     vmError.hidden = false;
@@ -3225,7 +3187,7 @@
     if(focusEl) focusEl.focus();
   }
   document.getElementById('vmSubmit').addEventListener('click', function(){
-    /* 未入力があれば順番に注意を出す（日→時間→名前→連絡先） */
+    /* 未入力があれば順番に注意を出す（日→時間→名前） */
     if(!vmState.date){ vmShowError('ご希望の日を選んでください。', null, vmDates); return; }
     if(!vmState.time){ vmShowError('ご希望の時間を選んでください。', null, vmTimes); return; }
     /* 開いたまま時間が経って直近の枠になっていたら、選び直してもらう */
@@ -3238,8 +3200,6 @@
     }
     var name = vmName.value.replace(/^\s+|\s+$/g, '');
     if(!name){ vmShowError('お名前を入力してください（名字だけでも大丈夫です）。', vmName, null); return; }
-    var contact = vmContact.value.replace(/^\s+|\s+$/g, '');
-    if(!contact){ vmShowError(VM_METHODS[vmState.method].err, vmContact, null); return; }
     vmError.hidden = true;
     var v = amCard._visit || {};
     var animalLine = (v.species ? v.species + ' ' : '') + (v.morph || '') + (v.line ? '（' + v.line + '）' : '');
@@ -3256,9 +3216,6 @@
     lines.push('');
     lines.push('【お名前】');
     lines.push(name);
-    lines.push('');
-    lines.push('【連絡先】');
-    lines.push(VM_METHODS[vmState.method].textLabel + '：' + contact);
     lines.push('');
     lines.push('あまやどりは完全予約制とのことですので、お店からの返信をもって予約確定と理解しています。');
     lines.push('よろしくお願いいたします。');
