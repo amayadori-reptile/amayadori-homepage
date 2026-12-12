@@ -3081,18 +3081,22 @@
     normal: { name: 'あまやどり', handle: '@amayadori_rep', x: 'https://x.com/amayadori_rep?s=11&t=d1rA4yplHNK3KoM-rL0gGw', ig: 'https://www.instagram.com/amayadori_rep?fqnt=MXI2d2d1cnp2cDlzNQ==' },
     bugs: { name: '曇天（蟲部門）', handle: '@donten_ydr', x: 'https://x.com/donten_ydr?s=11&t=d1rA4yplHNK3KoM-rL0gGw', ig: 'https://www.instagram.com/donten_ydr' }
   };
-  /* 営業時間：月・金・土・日 11:00–19:00 / 火・水・木 15:00–19:00。来店は1時間刻みで開始は18:00まで */
-  function vmHours(dow){
-    if(dow === 2 || dow === 3 || dow === 4) return [15, 16, 17, 18];
-    return [11, 12, 13, 14, 15, 16, 17, 18];
+  /* 営業時間：月・金・土・日 11:00–19:00 / 火・水・木 15:00–19:00。来店は30分刻みで最終枠は19:00（分で返す） */
+  function vmSlots(dow){
+    var start = (dow === 2 || dow === 3 || dow === 4) ? 15 * 60 : 11 * 60;
+    var slots = [];
+    for(var m = start; m <= 19 * 60; m += 30) slots.push(m);
+    return slots;
   }
-  /* 当日は約30分後から選べるように、直近の枠は締め切る。
-     枠は1時間刻みなので、20分未満しかない枠を不可とする
-     （例：13:36に開いたら14:00〜が選べる） */
-  var VM_LEAD_MS = 20 * 60 * 1000;
+  function vmFmtTime(mins){
+    return Math.floor(mins / 60) + ':' + (mins % 60 ? '30' : '00');
+  }
+  /* 当日は約30分後から選べるように、30分未満しかない枠は締め切る
+     （例：13:36に開いたら14:30〜が選べる） */
+  var VM_LEAD_MS = 30 * 60 * 1000;
   function vmEarliest(){ return Date.now() + VM_LEAD_MS; }
-  function vmSlotTime(d, h){
-    return new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, 0, 0, 0).getTime();
+  function vmSlotTime(d, mins){
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate(), Math.floor(mins / 60), mins % 60, 0, 0).getTime();
   }
   function vmFmtDate(d){
     return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日（' + VM_WD[d.getDay()] + '）';
@@ -3107,15 +3111,15 @@
     vmTimeHint.hidden = true;
     var earliest = vmEarliest();
     var d = vmState.date;
-    vmHours(d.getDay()).forEach(function(h){
+    vmSlots(d.getDay()).forEach(function(mins){
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'vm-chip';
-      b.textContent = h + ':00';
+      b.textContent = vmFmtTime(mins);
       b.setAttribute('aria-pressed', 'false');
-      b.disabled = vmSlotTime(d, h) < earliest;
+      b.disabled = vmSlotTime(d, mins) < earliest;
       b.addEventListener('click', function(){
-        vmState.time = h + ':00';
+        vmState.time = vmFmtTime(mins);
         Array.prototype.forEach.call(vmTimes.children, function(c){ c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); });
         vmHideResult();
       });
@@ -3130,8 +3134,8 @@
       (function(offset){
         var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
         /* その日に選べる枠（約30分後以降）がなければ日自体を選べなくする */
-        var anyLeft = vmHours(d.getDay()).some(function(h){
-          return vmSlotTime(d, h) >= earliest;
+        var anyLeft = vmSlots(d.getDay()).some(function(mins){
+          return vmSlotTime(d, mins) >= earliest;
         });
         var b = document.createElement('button');
         b.type = 'button';
@@ -3191,7 +3195,8 @@
     if(!vmState.date){ vmShowError('ご希望の日を選んでください。', null, vmDates); return; }
     if(!vmState.time){ vmShowError('ご希望の時間を選んでください。', null, vmTimes); return; }
     /* 開いたまま時間が経って直近の枠になっていたら、選び直してもらう */
-    if(vmSlotTime(vmState.date, parseInt(vmState.time, 10)) < vmEarliest()){
+    var tp = vmState.time.split(':');
+    if(vmSlotTime(vmState.date, parseInt(tp[0], 10) * 60 + parseInt(tp[1], 10)) < vmEarliest()){
       vmState.time = '';
       vmBuildTimes();
       vmHideResult();
@@ -3217,7 +3222,7 @@
     lines.push('【お名前】');
     lines.push(name);
     lines.push('');
-    lines.push('あまやどりは完全予約制とのことですので、お店からの返信をもって予約確定と理解しています。');
+    lines.push('あまやどりは完全予約制ですので、お店からの返信をもって予約確定と理解しています。');
     lines.push('よろしくお願いいたします。');
     vmText.value = lines.join('\n');
     var acc = v.bugs ? VM_ACCOUNTS.bugs : VM_ACCOUNTS.normal;
