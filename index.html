@@ -638,6 +638,84 @@
     .rise-play,#page-home .rise-play{animation:none}
   }
 
+  /* ---------- ボタン・カードの滑らかな反応（ホバー／タップ） ---------- */
+  a,button{-webkit-tap-highlight-color:transparent}
+  .btn,.cal-visit-btn,.am-visit-btn,.vm-submit,.vm-copy,.vm-chip,
+  .cat-sort button,.cat-index a,.sns-account,.vm-dm-links a,
+  .animal-search-clear,.header-tel,.carousel-btn,.am-nav,.lb-close,
+  .animal-card,.event-flyer button,.home-event-poster button{
+    transition:border-color .35s ease,color .35s ease,background-color .35s ease,
+               box-shadow .35s ease,opacity .35s ease,
+               transform .35s cubic-bezier(.22,1,.36,1);
+  }
+  .page-nav button{transition:color .35s ease,opacity .2s ease}
+  .page-nav button .en{transition:color .35s ease}
+  .page-nav button:active{opacity:.65}
+  .animal-search-box{transition:border-color .35s ease,box-shadow .35s ease}
+  .animal-card img{transition:transform .9s cubic-bezier(.22,1,.36,1)}
+  .sns-account .arrow,.cat-index a .arrow{transition:transform .35s cubic-bezier(.22,1,.36,1)}
+  .carousel-dots button::before{
+    transition:border-color .35s ease,
+               transform .35s cubic-bezier(.22,1,.36,1);
+  }
+  .carousel-dots button[aria-current="true"]::before{transform:translate(-50%,-50%) scale(1.35)}
+
+  @media(hover:hover){
+    .btn-gold:hover,.cal-visit-btn:hover,.am-visit-btn:hover,.vm-submit:hover{
+      transform:translateY(-1px);
+      box-shadow:inset 0 1px 0 rgba(255,248,220,.55),0 8px 22px rgba(0,0,0,.45);
+    }
+    .btn-ghost:hover{border-color:var(--gold-dim);color:var(--gold);transform:translateY(-1px)}
+    .header-tel:hover{border-color:var(--gold-dim);color:var(--gold)}
+    .animal-card:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(0,0,0,.45)}
+    .animal-card:hover img{transform:scale(1.05)}
+    .cat-index a:hover,.vm-dm-links a:hover{transform:translateY(-1px)}
+    .sns-account:hover .arrow,.cat-index a:hover .arrow{transform:translateX(3px)}
+    .lb-close:hover{border-color:var(--gold-dim);color:var(--gold)}
+  }
+
+  /* タップ／クリックした瞬間に、ほんの少し沈む */
+  .btn:active,.cal-visit-btn:active,.am-visit-btn:active,.vm-submit:active{transform:translateY(0) scale(.98)}
+  .vm-copy:active,.cat-sort button:active,.animal-search-clear:active{transform:scale(.97)}
+  .vm-chip:not(:disabled):active{transform:scale(.95)}
+  .cat-index a:active,.sns-account:active,.vm-dm-links a:active,.header-tel:active{transform:scale(.98)}
+  .animal-card:active{transform:scale(.985)}
+  .carousel-btn:active,.am-nav:active{transform:translateY(-50%) scale(.92)}
+  .lb-close:active{transform:scale(.92)}
+  .event-flyer button:active,.home-event-poster button:active{transform:scale(.99)}
+
+  /* ---------- モーダルがふわっと開く ---------- */
+  @keyframes dialogIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+  @keyframes backdropIn{from{opacity:0}to{opacity:1}}
+  dialog#animalModal[open],dialog#visitModal[open],dialog#lightbox[open]{
+    animation:dialogIn .45s cubic-bezier(.22,1,.36,1);
+  }
+  dialog[open]::backdrop{animation:backdropIn .45s ease}
+
+  @media(prefers-reduced-motion:reduce){
+    .btn,.cal-visit-btn,.am-visit-btn,.vm-submit,.vm-copy,.vm-chip,
+    .cat-sort button,.cat-index a,.sns-account,.vm-dm-links a,
+    .animal-search-clear,.header-tel,.carousel-btn,.am-nav,.lb-close,
+    .animal-card,.event-flyer button,.home-event-poster button,
+    .page-nav button,.page-nav button .en,.animal-search-box,
+    .animal-card img,.sns-account .arrow,.cat-index a .arrow,
+    .carousel-dots button::before{transition:none}
+    .btn:hover,.cal-visit-btn:hover,.am-visit-btn:hover,.vm-submit:hover,
+    .btn:active,.cal-visit-btn:active,.am-visit-btn:active,.vm-submit:active,
+    .vm-copy:active,.cat-sort button:active,.animal-search-clear:active,
+    .vm-chip:not(:disabled):active,
+    .cat-index a:hover,.vm-dm-links a:hover,
+    .cat-index a:active,.sns-account:active,.vm-dm-links a:active,.header-tel:active,
+    .animal-card:hover,.animal-card:active,.animal-card:hover img,
+    .sns-account:hover .arrow,.cat-index a:hover .arrow,
+    .lb-close:active,
+    .event-flyer button:active,.home-event-poster button:active{transform:none}
+    .carousel-btn:active,.am-nav:active{transform:translateY(-50%)}
+    .carousel-dots button[aria-current="true"]::before{transform:translate(-50%,-50%)}
+    dialog#animalModal[open],dialog#visitModal[open],dialog#lightbox[open],
+    dialog[open]::backdrop{animation:none}
+  }
+
   /* ---------- Lightbox ---------- */
   dialog#lightbox{background:#000;border:1px solid var(--line);border-radius:14px;padding:0;max-width:min(920px,94vw);width:100%}
   dialog#lightbox::backdrop{background:rgba(0,0,0,.85)}
