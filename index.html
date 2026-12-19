@@ -343,8 +343,8 @@
   .animal-card.is-sold img{filter:saturate(.65)}
   .am-sold{
     display:inline-block;border:1px solid var(--gold);color:var(--gold);
-    border-radius:999px;padding:3px 14px;margin:12px 0 0;
-    font-size:12.5px;font-weight:700;letter-spacing:.22em;
+    border-radius:999px;padding:2px 12px;margin:8px 0 0;
+    font-size:12px;line-height:1.5;font-weight:700;letter-spacing:.22em;
   }
   .am-sold[hidden]{display:none}
   .animal-card:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -364,17 +364,22 @@
     overflow-wrap:anywhere;
   }
   @media(hover:hover){ .animal-card:hover{border-color:var(--gold-dim)} }
-  .animal-species{font-size:11px;letter-spacing:.24em;color:var(--faint);margin:0}
-  .animal-morph{font-family:"Noto Serif JP",serif;font-size:clamp(19px,4.6vw,22px);font-weight:700;letter-spacing:.04em;margin:5px 0 0;line-height:1.4}
-  .animal-specs{margin:14px 0 0;border-top:1px solid var(--line-soft)}
-  .animal-specs>div{display:flex;gap:14px;padding:9px 2px;border-bottom:1px solid var(--line-soft)}
-  .animal-specs dt{flex:none;width:104px;font-size:11.5px;letter-spacing:.14em;color:var(--faint);padding-top:2px}
-  .animal-specs dd{margin:0;font-size:14.5px}
-  .animal-detail-note{margin:14px 0 0;color:var(--muted);font-size:12.5px;line-height:1.7}
-  .animal-line{margin:6px 0 0;color:var(--muted);font-size:12.5px;letter-spacing:.04em;line-height:1.65}
+  .animal-species{font-size:10.5px;letter-spacing:.24em;color:var(--faint);margin:0;line-height:1.5}
+  .animal-morph{font-family:"Noto Serif JP",serif;font-size:clamp(18px,4.4vw,21px);font-weight:700;letter-spacing:.04em;margin:3px 0 0;line-height:1.35}
+  .animal-specs{margin:10px 0 0;border-top:1px solid var(--line-soft)}
+  .animal-specs>div{display:flex;gap:12px;padding:6px 2px;border-bottom:1px solid var(--line-soft)}
+  .animal-specs dt{flex:none;width:96px;font-size:11px;letter-spacing:.12em;color:var(--faint);padding-top:2px;line-height:1.5}
+  .animal-specs dd{margin:0;font-size:13.5px;line-height:1.5}
+  .animal-detail-note{margin:10px 0 0;color:var(--muted);font-size:12px;line-height:1.6}
+  .animal-line{margin:4px 0 0;color:var(--muted);font-size:12px;letter-spacing:.04em;line-height:1.55}
   .animal-line[hidden]{display:none}
   /* ---------- Animal modal ---------- */
-  dialog#animalModal{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:0;max-width:min(680px,94vw);width:100%}
+  dialog#animalModal{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:0;max-width:min(560px,92vw);width:100%}
+  /* スマホでは画面の高さに合わせて全体を細くし、スクロールなしでシェアボタンまで見えるようにする */
+  @media(max-width:640px){
+    dialog#animalModal{max-width:min(92vw,44vh);max-width:min(92vw,44dvh)}
+    dialog#animalModal .am-body{padding:12px 16px 14px}
+  }
   dialog#animalModal::backdrop{background:rgba(0,0,0,.85)}
   .am-wrap{position:relative;overflow:hidden;touch-action:pan-y}
   .am-wrap>.lb-close{z-index:4}
@@ -382,9 +387,9 @@
   .am-card{position:relative;background:var(--panel)}
   .am-card.am-incoming{position:absolute;top:0;left:0;width:100%;z-index:1}
   /* 前後ボタンと枚数表示は写真の上に固定（カードと一緒に滑らない） */
-  .am-overlay{position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(100%,54vh);aspect-ratio:1/1;z-index:3;pointer-events:none}
+  .am-overlay{position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(100%,44vh);width:min(100%,44dvh);aspect-ratio:1/1;z-index:3;pointer-events:none}
   .am-overlay .am-nav,.am-overlay .am-count{pointer-events:auto}
-  .am-photo-wrap{position:relative;width:min(100%,54vh);margin:0 auto}
+  .am-photo-wrap{position:relative;width:min(100%,44vh);width:min(100%,44dvh);margin:0 auto}
   dialog#animalModal img.am-photo{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;object-position:center;background:#000}
   .am-sold-overlay{
     position:absolute;inset:0;z-index:1;
@@ -405,19 +410,47 @@
   .am-nav[hidden]{display:none}
   .am-nav:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   @media(hover:hover){ .am-nav:hover{border-color:var(--gold-dim)} }
-  .am-count{position:absolute;right:10px;bottom:10px;z-index:2;background:rgba(20,20,20,.85);border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:12px;letter-spacing:.08em;padding:3px 11px}
+  .am-count{position:absolute;right:8px;bottom:8px;z-index:2;background:rgba(20,20,20,.85);border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:11.5px;letter-spacing:.08em;padding:2px 10px;line-height:1.5}
   .am-count[hidden]{display:none}
-  .am-body{padding:18px 20px 22px}
+  .am-body{padding:14px 18px 16px}
   /* ---------- 来店申し込み（実際に見てみる） ---------- */
   .am-visit-btn{
     display:flex;align-items:center;justify-content:center;width:100%;
-    margin-top:16px;min-height:48px;padding:12px 20px;border:none;border-radius:999px;
+    margin-top:12px;min-height:44px;padding:10px 18px;border:none;border-radius:999px;
     background:var(--gold-grad-btn);color:#171310;
-    font-size:14.5px;font-weight:700;letter-spacing:.06em;cursor:pointer;
+    font-size:14px;font-weight:700;letter-spacing:.06em;cursor:pointer;
     box-shadow:inset 0 1px 0 rgba(255,248,220,.55),0 4px 14px rgba(0,0,0,.35);
   }
   .am-visit-btn[hidden]{display:none}
   .am-visit-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  /* ---------- この生体をシェアする ---------- */
+  .am-share-btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+    margin-top:8px;min-height:44px;padding:10px 18px;border-radius:999px;
+    border:1px solid var(--gold);background:none;color:var(--gold);
+    font-size:14px;font-weight:700;letter-spacing:.06em;cursor:pointer;
+    transition:border-color .35s ease,color .35s ease,background-color .35s ease,
+               transform .35s cubic-bezier(.22,1,.36,1);
+  }
+  .am-share-btn svg{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .am-share-btn[hidden]{display:none}
+  .am-share-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  @media(hover:hover){ .am-share-btn:hover{background:#1d1a13} }
+  .am-share-btn:active{transform:scale(.98)}
+  .am-share-toast{
+    position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    transform:translate(-50%,8px);z-index:5;
+    max-width:calc(100vw - 32px);padding:10px 18px;border-radius:999px;
+    border:1px solid var(--gold);background:rgba(20,18,13,.96);color:var(--gold);
+    font-size:13.5px;font-weight:700;letter-spacing:.05em;text-align:center;
+    opacity:0;pointer-events:none;
+    transition:opacity .3s ease,transform .3s cubic-bezier(.22,1,.36,1);
+  }
+  .am-share-toast.show{opacity:1;transform:translate(-50%,0)}
+  @media(prefers-reduced-motion:reduce){
+    .am-share-btn,.am-share-toast{transition:none}
+    .am-share-btn:active{transform:none}
+  }
   dialog#visitModal{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:0;max-width:min(560px,94vw);width:100%}
   dialog#visitModal::backdrop{background:rgba(0,0,0,.85)}
   .vm-wrap{position:relative;padding:22px 20px 24px;overflow-y:auto;max-height:92dvh}
@@ -2469,9 +2502,14 @@
         </dl>
         <p class="animal-detail-note">価格や状態の詳細は、SNSのDMまたはお電話にてお気軽にお問い合わせください。</p>
         <button type="button" class="am-visit-btn" data-visit-open hidden>実際に見てみる</button>
+        <button type="button" class="am-share-btn" data-share-animal>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          この生体をシェアする
+        </button>
       </div>
     </div>
   </div>
+  <p class="am-share-toast" id="amShareToast" role="status" aria-live="polite"></p>
 </dialog>
 
 <dialog id="visitModal" aria-label="来店のお申し込み">
@@ -3041,6 +3079,15 @@
     };
     var visitBtn = card.querySelector('[data-visit-open]');
     if(visitBtn) visitBtn.hidden = btn.getAttribute('data-sold') === 'true';
+    /* シェア用に直リンクと生体名をカードへ持たせる（スライド用クローンでもそのまま使える）。
+       直リンクIDのない生体ではシェアボタンを出さない */
+    var shareKey = animalCanonicalKey(btn);
+    card._share = shareKey ? {
+      url: 'https://amayadori-reptile.com/#animals/' + encodeURIComponent(shareKey),
+      name: morph || species
+    } : null;
+    var shareBtn = card.querySelector('[data-share-animal]');
+    if(shareBtn) shareBtn.hidden = !card._share;
   }
   function updateAmNav(){
     var multi = amGroup.length > 1;
@@ -3175,6 +3222,58 @@
   if(amPrev) amPrev.addEventListener('click', function(){ stepAnimal(-1); });
   if(amNext) amNext.addEventListener('click', function(){ stepAnimal(1); });
   document.getElementById('amClose').addEventListener('click', function(){ amDlg.close(); });
+  /* この生体をシェアする：スマホ等ではOSの共有シート、使えない環境ではリンクをコピー */
+  var amShareToast = document.getElementById('amShareToast');
+  var amShareToastTimer = null;
+  function showShareToast(msg){
+    if(!amShareToast) return;
+    amShareToast.textContent = msg;
+    amShareToast.classList.add('show');
+    window.clearTimeout(amShareToastTimer);
+    amShareToastTimer = window.setTimeout(function(){
+      amShareToast.classList.remove('show');
+    }, 2600);
+  }
+  function copyShareUrl(url){
+    function done(ok){
+      showShareToast(ok ? 'リンクをコピーしました' : 'コピーできませんでした');
+    }
+    function fallbackCopy(){
+      var ta = document.createElement('textarea');
+      ta.value = url;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0';
+      amDlg.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try{ ok = document.execCommand('copy'); }catch(e){}
+      amDlg.removeChild(ta);
+      done(ok);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(function(){ done(true); }, fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  }
+  amDlg.addEventListener('click', function(e){
+    var shareBtn = e.target.closest ? e.target.closest('[data-share-animal]') : null;
+    if(!shareBtn) return;
+    var card = shareBtn.closest ? shareBtn.closest('.am-card') : null;
+    var share = card ? card._share : null;
+    if(!share) return;
+    var title = 'あまやどり「' + share.name + '」';
+    var data = { title: title, text: title, url: share.url };
+    if(navigator.share && (!navigator.canShare || navigator.canShare(data))){
+      navigator.share(data).catch(function(err){
+        /* 共有シートを閉じただけ（キャンセル）のときは何もしない */
+        if(err && err.name === 'AbortError') return;
+        copyShareUrl(share.url);
+      });
+    } else {
+      copyShareUrl(share.url);
+    }
+  });
   amDlg.addEventListener('click', function(e){ if(e.target === amDlg){ amDlg.close(); } });
   /* キーボード ← / → でも移動 */
   amDlg.addEventListener('keydown', function(e){
