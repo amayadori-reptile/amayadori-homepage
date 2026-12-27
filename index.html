@@ -321,11 +321,13 @@
   .animal-search-status:empty{margin:0}
   .animal-search-empty{margin-top:22px;border:1px dashed var(--line);border-radius:var(--radius);padding:26px 18px;text-align:center;color:var(--muted);font-size:14px;letter-spacing:.04em;background:var(--bg2)}
   .animal-search-empty[hidden]{display:none}
-  .animal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  /* カードは行の高さに引き伸ばさない（引き伸ばすとボタンの中身が上下中央に寄り、画像の上に余白ができる） */
+  .animal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
   @media(max-width:720px){ .animal-grid{grid-template-columns:repeat(2,1fr);gap:12px} }
   .animal-card{
     position:relative;
-    display:block;width:100%;padding:0;text-align:left;
+    display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
+    align-self:start;width:100%;height:auto;margin:0;padding:0;text-align:left;
     background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--radius);overflow:hidden;
     color:var(--text);
   }
@@ -348,8 +350,9 @@
   }
   .am-sold[hidden]{display:none}
   .animal-card:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-  .animal-card img{width:100%;aspect-ratio:1/1;object-fit:cover;object-position:center}
-  .animal-card-body{display:block;padding:10px 14px 12px}
+  /* 画像は全カード正方形1:1でカード上端にぴったり付ける（生体は中央、拡大切り抜きはしない） */
+  .animal-card>img{display:block;flex:none;width:100%;height:auto;margin:0;aspect-ratio:1/1;object-fit:cover;object-position:center}
+  .animal-card-body{display:block;width:100%;padding:10px 14px 12px}
   .animal-card-cat{
     display:block;
     font-size:11px;font-weight:400;letter-spacing:.12em;color:var(--faint);line-height:1.5;
@@ -374,7 +377,8 @@
   .animal-line{margin:4px 0 0;color:var(--muted);font-size:12px;letter-spacing:.04em;line-height:1.55}
   .animal-line[hidden]{display:none}
   /* ---------- Animal modal ---------- */
-  dialog#animalModal{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:0;max-width:min(560px,92vw);width:100%}
+  /* 詳細も画像は正方形1:1で余白なし。画像が細くならないよう、ダイアログ自体の幅を画面の高さで抑える */
+  dialog#animalModal{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:0;max-width:min(560px,92vw,58vh);max-width:min(560px,92vw,58dvh);width:100%}
   /* スマホでは画面の高さに合わせて全体を細くし、スクロールなしでシェアボタンまで見えるようにする */
   @media(max-width:640px){
     dialog#animalModal{max-width:min(92vw,44vh);max-width:min(92vw,44dvh)}
@@ -387,10 +391,10 @@
   .am-card{position:relative;background:var(--panel)}
   .am-card.am-incoming{position:absolute;top:0;left:0;width:100%;z-index:1}
   /* 前後ボタンと枚数表示は写真の上に固定（カードと一緒に滑らない） */
-  .am-overlay{position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(100%,44vh);width:min(100%,44dvh);aspect-ratio:1/1;z-index:3;pointer-events:none}
+  .am-overlay{position:absolute;top:0;left:0;width:100%;aspect-ratio:1/1;z-index:3;pointer-events:none}
   .am-overlay .am-nav,.am-overlay .am-count{pointer-events:auto}
-  .am-photo-wrap{position:relative;width:min(100%,44vh);width:min(100%,44dvh);margin:0 auto}
-  dialog#animalModal img.am-photo{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;object-position:center;background:#000}
+  .am-photo-wrap{position:relative;width:100%;margin:0}
+  dialog#animalModal img.am-photo{display:block;width:100%;height:auto;margin:0;aspect-ratio:1/1;object-fit:cover;object-position:center;background:#000}
   .am-sold-overlay{
     position:absolute;inset:0;z-index:1;
     display:flex;align-items:center;justify-content:center;
