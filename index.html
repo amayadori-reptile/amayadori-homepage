@@ -235,6 +235,14 @@
   .cal-legend .lt{font-family:"Noto Serif JP",serif;font-weight:700;color:var(--gold);letter-spacing:.04em;white-space:nowrap}
   .cal-legend .ld{color:var(--muted)}
   .cal-note{margin:12px 0 0;font-size:12px;color:var(--muted);line-height:1.7}
+  .holiday-notice{
+    max-width:720px;margin:24px auto 0;padding:15px 20px 16px;text-align:center;
+    border:1px solid var(--gold-dim);border-radius:var(--radius);background:#171410;
+    box-shadow:inset 0 1px 0 rgba(244,227,178,.16);
+  }
+  .holiday-notice-label{display:block;font-size:10.5px;letter-spacing:.3em;color:var(--gold);margin-bottom:4px}
+  .holiday-notice strong{font-family:"Noto Serif JP",serif;font-size:clamp(16px,4.4vw,19px);letter-spacing:.06em;line-height:1.6}
+  .vm-closed-note{margin:0 0 10px;font-size:12.5px;color:var(--gold);line-height:1.7}
   .cal-visit-btn{
     display:flex;align-items:center;justify-content:center;width:100%;
     margin-top:16px;min-height:50px;padding:12px 20px;border:none;border-radius:999px;
@@ -810,6 +818,10 @@
         <button class="btn btn-gold" data-goto="animals">販売生体を見る</button>
         <button class="btn btn-ghost" data-goto="events">イベント情報を見る</button>
       </div>
+      <p class="holiday-notice js-holiday-notice">
+        <span class="holiday-notice-label">年末年始のお知らせ</span>
+        <strong>2027年1月1日〜1月3日はお休みです</strong>
+      </p>
     </div>
 
     <section class="block">
@@ -827,6 +839,7 @@
             <li><span class="lt">15:00 – 19:00</span><span class="ld">火・水・木</span></li>
             <li><span class="lt">12/5（土）・6（日）</span><span class="ld">EXOASIS INSTORE EVENT に出店します（会場：EXOASIS・函館）</span></li>
             <li><span class="lt">12/26（土）</span><span class="ld">SpecialZoo Vol.0.0 17:00–21:00（会場：Bar蛇と猫）／店舗は11:00–15:00営業</span></li>
+            <li class="js-holiday-notice"><span class="lt">2027年1月1日〜1月3日</span><span class="ld">お休みです</span></li>
           </ul>
           <p class="cal-note">あまやどりは完全予約制です。ご来訪予約はSNSのDMまたはお電話にてお願いいたします。</p>
           <button type="button" class="cal-visit-btn" id="calVisitBtn">来店を申し込む</button>
@@ -2674,6 +2687,7 @@
     </div>
     <div class="vm-field">
       <p class="vm-label" id="vmDateLabel">ご希望の日</p>
+      <p class="vm-closed-note js-holiday-notice">2027年1月1日〜1月3日はお休みのため選べません。</p>
       <div class="vm-chips" id="vmDates" role="group" aria-labelledby="vmDateLabel"></div>
     </div>
     <div class="vm-field">
@@ -2710,6 +2724,11 @@
   if(nextEvent){
     var until = Date.parse(nextEvent.getAttribute('data-event-until') || '');
     if(!isNaN(until) && Date.now() >= until){ nextEvent.remove(); }
+  }
+
+  /* 年末年始のお休み（2027年1月1日〜1月3日）のお知らせは、期間が終わったら表示ごと消す */
+  if(Date.now() >= Date.parse('2027-01-04T00:00:00+09:00')){
+    document.querySelectorAll('.js-holiday-notice').forEach(function(el){ el.remove(); });
   }
 
   var pages = ['home','animals','events','feed'];
@@ -3602,9 +3621,14 @@
     normal: { name: 'あまやどり', handle: '@amayadori_rep', x: 'https://x.com/amayadori_rep?s=11&t=d1rA4yplHNK3KoM-rL0gGw', ig: 'https://www.instagram.com/amayadori_rep?fqnt=MXI2d2d1cnp2cDlzNQ==' },
     bugs: { name: '曇天（蟲部門）', handle: '@donten_ydr', x: 'https://x.com/donten_ydr?s=11&t=d1rA4yplHNK3KoM-rL0gGw', ig: 'https://www.instagram.com/donten_ydr' }
   };
+  /* 年末年始のお休み：2027年1月1日〜1月3日は来店を選べない */
+  function vmIsClosed(d){
+    return d.getFullYear() === 2027 && d.getMonth() === 0 && d.getDate() >= 1 && d.getDate() <= 3;
+  }
   /* 営業時間：月・金・土・日 11:00–19:00 / 火・水・木 15:00–19:00。来店は30分刻みで最終枠は19:00（分で返す）
      ただし2026年12月26日（SpecialZoo当日）は店舗が11:00–15:00の短縮営業のため最終枠は15:00 */
   function vmSlots(d){
+    if(vmIsClosed(d)) return [];
     var dow = d.getDay();
     var start = (dow === 2 || dow === 3 || dow === 4) ? 15 * 60 : 11 * 60;
     var end = (d.getFullYear() === 2026 && d.getMonth() === 11 && d.getDate() === 26) ? 15 * 60 : 19 * 60;
@@ -3661,12 +3685,14 @@
         var anyLeft = vmSlots(d).some(function(mins){
           return vmSlotTime(d, mins) >= earliest;
         });
+        var closed = vmIsClosed(d);
         var b = document.createElement('button');
         b.type = 'button';
         b.className = 'vm-chip';
-        b.textContent = (d.getMonth() + 1) + '/' + d.getDate() + '（' + VM_WD[d.getDay()] + '）';
+        b.textContent = (d.getMonth() + 1) + '/' + d.getDate() + '（' + VM_WD[d.getDay()] + '）' + (closed ? ' お休み' : '');
+        if(closed) b.setAttribute('aria-label', (d.getMonth() + 1) + '月' + d.getDate() + '日（' + VM_WD[d.getDay()] + '）はお休みのため選べません');
         b.setAttribute('aria-pressed', 'false');
-        b.disabled = !anyLeft;
+        b.disabled = closed || !anyLeft;
         b.addEventListener('click', function(){
           vmState.date = d;
           vmState.time = '';
@@ -3723,6 +3749,7 @@
   document.getElementById('vmSubmit').addEventListener('click', function(){
     /* 未入力があれば順番に注意を出す（日→時間→名前） */
     if(!vmState.date){ vmShowError('ご希望の日を選んでください。', null, vmDates); return; }
+    if(vmIsClosed(vmState.date)){ vmShowError('2027年1月1日〜1月3日はお休みのため選べません。別の日を選んでください。', null, vmDates); return; }
     if(!vmState.time){ vmShowError('ご希望の時間を選んでください。', null, vmTimes); return; }
     /* 開いたまま時間が経って直近の枠になっていたら、選び直してもらう */
     var tp = vmState.time.split(':');
