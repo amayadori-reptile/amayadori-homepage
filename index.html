@@ -225,6 +225,9 @@
   .cal-day{font-size:14.5px;font-weight:700;line-height:1.25}
   .cal-cell.sun .cal-day{color:#e0a08c}
   .cal-hours{font-size:9.5px;color:var(--muted);letter-spacing:.02em;line-height:1.3}
+  .cal + .cal{margin-top:18px}
+  .cal-cell.closed{opacity:.55}
+  .cal-closed{font-size:9.5px;color:#e0a08c;letter-spacing:.06em;line-height:1.3}
   .cal-cell.event{border-color:var(--gold);background:rgba(26,20,10,.8)}
   .cal-cell.event .cal-day{color:var(--gold)}
   .cal-ev{font-size:8.5px;font-weight:700;color:var(--gold);letter-spacing:.03em;line-height:1.4}
@@ -825,8 +828,8 @@
     </div>
 
     <section class="block">
-      <div class="sec-head nowrap"><h2>今月の営業カレンダー</h2><span class="en">BUSINESS CALENDAR</span></div>
-      <div class="cal">
+      <div class="sec-head nowrap"><h2>営業カレンダー</h2><span class="en">BUSINESS CALENDAR</span></div>
+      <div class="cal" id="calDec">
         <div class="cal-inner">
           <div class="cal-head">
             <p class="cal-title">2026年12月</p>
@@ -840,6 +843,23 @@
             <li><span class="lt">12/5（土）・6（日）</span><span class="ld">EXOASIS INSTORE EVENT に出店します（会場：EXOASIS・函館）</span></li>
             <li><span class="lt">12/26（土）</span><span class="ld">SpecialZoo Vol.0.0 17:00–21:00（会場：Bar蛇と猫）／店舗は11:00–15:00営業</span></li>
             <li class="js-holiday-notice"><span class="lt">2027年1月1日〜1月3日</span><span class="ld">お休みです</span></li>
+          </ul>
+          <p class="cal-note">あまやどりは完全予約制です。ご来訪予約はSNSのDMまたはお電話にてお願いいたします。</p>
+        </div>
+      </div>
+      <div class="cal">
+        <div class="cal-inner">
+          <div class="cal-head">
+            <p class="cal-title">2027年1月</p>
+            <p class="cal-sub">JANUARY 2027</p>
+          </div>
+          <div class="cal-week" aria-hidden="true"><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span class="sun">日</span></div>
+          <div class="cal-grid" id="calGridJan" role="group" aria-label="2027年1月の営業カレンダー"></div>
+          <ul class="cal-legend">
+            <li><span class="lt">16:00 – 20:00</span><span class="ld">月〜金</span></li>
+            <li><span class="lt">11:00 – 20:00</span><span class="ld">土・日・祝</span></li>
+            <li><span class="lt">1/1（金）〜1/3（日）</span><span class="ld">お休みです</span></li>
+            <li><span class="lt">1/11（月・祝）</span><span class="ld">成人の日のため11:00–20:00営業</span></li>
           </ul>
           <p class="cal-note">あまやどりは完全予約制です。ご来訪予約はSNSのDMまたはお電話にてお願いいたします。</p>
           <button type="button" class="cal-visit-btn" id="calVisitBtn">来店を申し込む</button>
@@ -2731,6 +2751,12 @@
     document.querySelectorAll('.js-holiday-notice').forEach(function(el){ el.remove(); });
   }
 
+  /* 2026年12月のカレンダーは、年が明けたら表示ごと消す（2027年1月分だけ残す） */
+  if(Date.now() >= Date.parse('2027-01-01T00:00:00+09:00')){
+    var calDec = document.getElementById('calDec');
+    if(calDec) calDec.remove();
+  }
+
   var pages = ['home','animals','events','feed'];
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.page-nav button[data-page]'));
   var navEl = document.querySelector('.page-nav');
@@ -2850,6 +2876,54 @@
         if(isSpecialZoo){
           html += '<span class="cal-ev cal-ev-zoo">SpecialZoo</span>';
           label += ' SpecialZoo Vol.0.0 17:00–21:00（会場：Bar蛇と猫）';
+        }
+      }
+      addCell(cls, html, label);
+    }
+  })();
+
+  /* Business calendar (ホーム) — 2027年1月の営業日
+     月〜金 16:00–20:00 / 土・日・祝 11:00–20:00。1月1日〜3日はお休み。
+     1月11日（月）は成人の日のため祝日営業（11:00–20:00） */
+  (function(){
+    var grid = document.getElementById('calGridJan');
+    if(!grid) return;
+    var year = 2027, month = 0; /* 1月（0始まり） */
+    var daysInMonth = new Date(year, month + 1, 0).getDate();
+    var lead = (new Date(year, month, 1).getDay() + 6) % 7; /* 月曜始まりの空白数 */
+    var dowNames = ['日','月','火','水','木','金','土'];
+    var now = new Date();
+
+    function addCell(cls, html, label){
+      var d = document.createElement('div');
+      d.className = 'cal-cell' + (cls ? ' ' + cls : '');
+      if(label) d.setAttribute('aria-label', label);
+      if(html) d.innerHTML = html;
+      grid.appendChild(d);
+    }
+
+    for(var i = 0; i < lead; i++){ addCell('blank', '', null); }
+
+    for(var day = 1; day <= daysInMonth; day++){
+      var dow = new Date(year, month, day).getDay();
+      var isClosed = (day >= 1 && day <= 3); /* 三ヶ日はお休み */
+      var isHoliday = (day === 11); /* 成人の日 */
+      var weekend = (dow === 0 || dow === 6 || isHoliday); /* 土・日・祝 */
+      var cls = '';
+      if(dow === 0) cls += ' sun';
+      if(isClosed) cls += ' closed';
+      if(now.getFullYear() === year && now.getMonth() === month && now.getDate() === day) cls += ' today';
+      var label = '1月' + day + '日（' + dowNames[dow] + '）';
+      var html = '<span class="cal-day">' + day + '</span>';
+      if(isClosed){
+        html += '<span class="cal-closed">お休み</span>';
+        label += ' お休み';
+      } else {
+        html += '<span class="cal-hours">' + (weekend ? '11–20時' : '16–20時') + '</span>';
+        label += weekend ? ' 営業 11:00–20:00' : ' 営業 16:00–20:00';
+        if(isHoliday){
+          html += '<span class="cal-ev">成人の日</span>';
+          label += '（成人の日）';
         }
       }
       addCell(cls, html, label);
@@ -3625,13 +3699,23 @@
   function vmIsClosed(d){
     return d.getFullYear() === 2027 && d.getMonth() === 0 && d.getDate() >= 1 && d.getDate() <= 3;
   }
-  /* 営業時間：月・金・土・日 11:00–19:00 / 火・水・木 15:00–19:00。来店は30分刻みで最終枠は19:00（分で返す）
-     ただし2026年12月26日（SpecialZoo当日）は店舗が11:00–15:00の短縮営業のため最終枠は15:00 */
+  /* 営業時間（来店は30分刻み、最終枠は閉店時刻。分で返す）
+     2026年12月まで：月・金・土・日 11:00–19:00 / 火・水・木 15:00–19:00
+       ただし12月26日（SpecialZoo当日）は店舗が11:00–15:00の短縮営業のため最終枠は15:00
+     2027年1月4日から：月〜金 16:00–20:00 / 土・日・祝 11:00–20:00
+       （1月11日（月）は成人の日のため11:00–20:00。1月1日〜3日はお休み） */
   function vmSlots(d){
     if(vmIsClosed(d)) return [];
     var dow = d.getDay();
-    var start = (dow === 2 || dow === 3 || dow === 4) ? 15 * 60 : 11 * 60;
-    var end = (d.getFullYear() === 2026 && d.getMonth() === 11 && d.getDate() === 26) ? 15 * 60 : 19 * 60;
+    var start, end;
+    if(d.getFullYear() >= 2027){
+      var isHoliday = (d.getFullYear() === 2027 && d.getMonth() === 0 && d.getDate() === 11);
+      start = (dow === 0 || dow === 6 || isHoliday) ? 11 * 60 : 16 * 60;
+      end = 20 * 60;
+    } else {
+      start = (dow === 2 || dow === 3 || dow === 4) ? 15 * 60 : 11 * 60;
+      end = (d.getMonth() === 11 && d.getDate() === 26) ? 15 * 60 : 19 * 60;
+    }
     var slots = [];
     for(var m = start; m <= end; m += 30) slots.push(m);
     return slots;
