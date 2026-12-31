@@ -823,7 +823,7 @@
       </div>
       <p class="holiday-notice js-holiday-notice">
         <span class="holiday-notice-label">年末年始のお知らせ</span>
-        <strong>2027年1月1日〜1月3日はお休みです</strong>
+        <strong>2027年1月1日〜1月3日は11:00–18:00営業です</strong>
       </p>
     </div>
 
@@ -842,7 +842,7 @@
             <li><span class="lt">15:00 – 19:00</span><span class="ld">火・水・木</span></li>
             <li><span class="lt">12/5（土）・6（日）</span><span class="ld">EXOASIS INSTORE EVENT に出店します（会場：EXOASIS・函館）</span></li>
             <li><span class="lt">12/26（土）</span><span class="ld">SpecialZoo Vol.0.0 17:00–21:00（会場：Bar蛇と猫）／店舗は11:00–15:00営業</span></li>
-            <li class="js-holiday-notice"><span class="lt">2027年1月1日〜1月3日</span><span class="ld">お休みです</span></li>
+            <li class="js-holiday-notice"><span class="lt">2027年1月1日〜1月3日</span><span class="ld">11:00–18:00営業です</span></li>
           </ul>
           <p class="cal-note">あまやどりは完全予約制です。ご来訪予約はSNSのDMまたはお電話にてお願いいたします。</p>
         </div>
@@ -856,9 +856,9 @@
           <div class="cal-week" aria-hidden="true"><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span class="sun">日</span></div>
           <div class="cal-grid" id="calGridJan" role="group" aria-label="2027年1月の営業カレンダー"></div>
           <ul class="cal-legend">
-            <li><span class="lt">16:00 – 20:00</span><span class="ld">月〜金</span></li>
+            <li><span class="lt">16:00 – 20:00</span><span class="ld">平日（1/4〜）</span></li>
             <li><span class="lt">11:00 – 20:00</span><span class="ld">土・日・祝</span></li>
-            <li><span class="lt">1/1（金）〜1/3（日）</span><span class="ld">お休みです</span></li>
+            <li><span class="lt">1/1（金）〜1/3（日）</span><span class="ld">年末年始のため11:00–18:00営業です</span></li>
             <li><span class="lt">1/11（月・祝）</span><span class="ld">成人の日のため11:00–20:00営業</span></li>
           </ul>
           <p class="cal-note">あまやどりは完全予約制です。ご来訪予約はSNSのDMまたはお電話にてお願いいたします。</p>
@@ -2707,7 +2707,7 @@
     </div>
     <div class="vm-field">
       <p class="vm-label" id="vmDateLabel">ご希望の日</p>
-      <p class="vm-closed-note js-holiday-notice">2027年1月1日〜1月3日はお休みのため選べません。</p>
+      <p class="vm-closed-note js-holiday-notice">年末年始（2027年1月1日〜1月3日）は11:00–18:00営業です。</p>
       <div class="vm-chips" id="vmDates" role="group" aria-labelledby="vmDateLabel"></div>
     </div>
     <div class="vm-field">
@@ -2746,7 +2746,7 @@
     if(!isNaN(until) && Date.now() >= until){ nextEvent.remove(); }
   }
 
-  /* 年末年始のお休み（2027年1月1日〜1月3日）のお知らせは、期間が終わったら表示ごと消す */
+  /* 年末年始の営業時間（2027年1月1日〜1月3日 11:00–18:00）のお知らせは、期間が終わったら表示ごと消す */
   if(Date.now() >= Date.parse('2027-01-04T00:00:00+09:00')){
     document.querySelectorAll('.js-holiday-notice').forEach(function(el){ el.remove(); });
   }
@@ -2883,7 +2883,8 @@
   })();
 
   /* Business calendar (ホーム) — 2027年1月の営業日
-     月〜金 16:00–20:00 / 土・日・祝 11:00–20:00。1月1日〜3日はお休み。
+     1月1日〜3日は年末年始のため11:00–18:00営業。
+     1月4日から平日 16:00–20:00 / 土・日・祝 11:00–20:00。
      1月11日（月）は成人の日のため祝日営業（11:00–20:00） */
   (function(){
     var grid = document.getElementById('calGridJan');
@@ -2906,18 +2907,19 @@
 
     for(var day = 1; day <= daysInMonth; day++){
       var dow = new Date(year, month, day).getDay();
-      var isClosed = (day >= 1 && day <= 3); /* 三ヶ日はお休み */
+      var isNewYear = (day >= 1 && day <= 3); /* 年末年始は11:00–18:00営業 */
       var isHoliday = (day === 11); /* 成人の日 */
       var weekend = (dow === 0 || dow === 6 || isHoliday); /* 土・日・祝 */
       var cls = '';
       if(dow === 0) cls += ' sun';
-      if(isClosed) cls += ' closed';
+      if(isNewYear) cls += ' event';
       if(now.getFullYear() === year && now.getMonth() === month && now.getDate() === day) cls += ' today';
       var label = '1月' + day + '日（' + dowNames[dow] + '）';
       var html = '<span class="cal-day">' + day + '</span>';
-      if(isClosed){
-        html += '<span class="cal-closed">お休み</span>';
-        label += ' お休み';
+      if(isNewYear){
+        html += '<span class="cal-hours">11–18時</span>';
+        html += '<span class="cal-ev">年末年始</span>';
+        label += ' 営業 11:00–18:00（年末年始）';
       } else {
         html += '<span class="cal-hours">' + (weekend ? '11–20時' : '16–20時') + '</span>';
         label += weekend ? ' 営業 11:00–20:00' : ' 営業 16:00–20:00';
@@ -3695,20 +3697,19 @@
     normal: { name: 'あまやどり', handle: '@amayadori_rep', x: 'https://x.com/amayadori_rep?s=11&t=d1rA4yplHNK3KoM-rL0gGw', ig: 'https://www.instagram.com/amayadori_rep?fqnt=MXI2d2d1cnp2cDlzNQ==' },
     bugs: { name: '曇天（蟲部門）', handle: '@donten_ydr', x: 'https://x.com/donten_ydr?s=11&t=d1rA4yplHNK3KoM-rL0gGw', ig: 'https://www.instagram.com/donten_ydr' }
   };
-  /* 年末年始のお休み：2027年1月1日〜1月3日は来店を選べない */
-  function vmIsClosed(d){
-    return d.getFullYear() === 2027 && d.getMonth() === 0 && d.getDate() >= 1 && d.getDate() <= 3;
-  }
   /* 営業時間（来店は30分刻み、最終枠は閉店時刻。分で返す）
      2026年12月まで：月・金・土・日 11:00–19:00 / 火・水・木 15:00–19:00
        ただし12月26日（SpecialZoo当日）は店舗が11:00–15:00の短縮営業のため最終枠は15:00
-     2027年1月4日から：月〜金 16:00–20:00 / 土・日・祝 11:00–20:00
-       （1月11日（月）は成人の日のため11:00–20:00。1月1日〜3日はお休み） */
+     2027年1月1日〜3日：年末年始のため11:00–18:00
+     2027年1月4日から：平日 16:00–20:00 / 土・日・祝 11:00–20:00
+       （1月11日（月）は成人の日のため11:00–20:00） */
   function vmSlots(d){
-    if(vmIsClosed(d)) return [];
     var dow = d.getDay();
     var start, end;
-    if(d.getFullYear() >= 2027){
+    if(d.getFullYear() === 2027 && d.getMonth() === 0 && d.getDate() >= 1 && d.getDate() <= 3){
+      start = 11 * 60;
+      end = 18 * 60;
+    } else if(d.getFullYear() >= 2027){
       var isHoliday = (d.getFullYear() === 2027 && d.getMonth() === 0 && d.getDate() === 11);
       start = (dow === 0 || dow === 6 || isHoliday) ? 11 * 60 : 16 * 60;
       end = 20 * 60;
@@ -3769,14 +3770,12 @@
         var anyLeft = vmSlots(d).some(function(mins){
           return vmSlotTime(d, mins) >= earliest;
         });
-        var closed = vmIsClosed(d);
         var b = document.createElement('button');
         b.type = 'button';
         b.className = 'vm-chip';
-        b.textContent = (d.getMonth() + 1) + '/' + d.getDate() + '（' + VM_WD[d.getDay()] + '）' + (closed ? ' お休み' : '');
-        if(closed) b.setAttribute('aria-label', (d.getMonth() + 1) + '月' + d.getDate() + '日（' + VM_WD[d.getDay()] + '）はお休みのため選べません');
+        b.textContent = (d.getMonth() + 1) + '/' + d.getDate() + '（' + VM_WD[d.getDay()] + '）';
         b.setAttribute('aria-pressed', 'false');
-        b.disabled = closed || !anyLeft;
+        b.disabled = !anyLeft;
         b.addEventListener('click', function(){
           vmState.date = d;
           vmState.time = '';
@@ -3833,7 +3832,6 @@
   document.getElementById('vmSubmit').addEventListener('click', function(){
     /* 未入力があれば順番に注意を出す（日→時間→名前） */
     if(!vmState.date){ vmShowError('ご希望の日を選んでください。', null, vmDates); return; }
-    if(vmIsClosed(vmState.date)){ vmShowError('2027年1月1日〜1月3日はお休みのため選べません。別の日を選んでください。', null, vmDates); return; }
     if(!vmState.time){ vmShowError('ご希望の時間を選んでください。', null, vmTimes); return; }
     /* 開いたまま時間が経って直近の枠になっていたら、選び直してもらう */
     var tp = vmState.time.split(':');
